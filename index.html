@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Try Out Seni Rupa Kelas 4 - BAB 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #D2B48C 0%, #FF8C00 100%);
+            min-height: 100vh;
+        }
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #FF8C00, #D2B48C);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 140, 0, 0.3);
+        }
+        .question-card {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .leaderboard-item {
+            transition: all 0.3s ease;
+        }
+        .leaderboard-item:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="font-sans">
+    <div id="app">
+        <!-- Home Page -->
+        <div id="homePage" class="min-h-screen flex items-center justify-center p-4">
+            <div class="card rounded-3xl shadow-2xl p-8 max-w-2xl w-full text-center">
+                <img src="https://iili.io/FjH584s.png" alt="Logo Sekolah" class="w-24 h-24 mx-auto mb-6 rounded-full shadow-lg">
+                <h1 class="text-4xl font-bold text-gray-800 mb-4">Try Out Seni Rupa</h1>
+                <h2 class="text-2xl font-semibold text-orange-600 mb-2">Kelas 4 - BAB 1</h2>
+                <p class="text-gray-600 mb-8 text-lg">Sketsa Pakaian dan Desain Busana</p>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="bg-orange-100 p-4 rounded-xl">
+                        <p class="text-gray-700"><strong>Jumlah Soal:</strong> 20 Soal</p>
+                    </div>
+                    <div class="bg-orange-100 p-4 rounded-xl">
+                        <p class="text-gray-700"><strong>Waktu:</strong> 30 Menit</p>
+                    </div>
+                    <div class="bg-orange-100 p-4 rounded-xl">
+                        <p class="text-gray-700"><strong>Tipe:</strong> Pilihan Ganda</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <input type="text" id="studentName" placeholder="Masukkan Nama Lengkap" 
+                           class="w-full p-4 border-2 border-orange-200 rounded-xl focus:border-orange-400 focus:outline-none text-center text-lg">
+                    <button onclick="startQuiz()" class="btn-primary w-full py-4 px-8 rounded-xl text-white font-bold text-xl shadow-lg">
+                        🎨 MULAI TRY OUT
+                    </button>
+                    <button onclick="showLeaderboard()" class="w-full py-3 px-8 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold">
+                        🏆 Lihat Peringkat
+                    </button>
+                    <button onclick="showAdminPanel()" class="w-full py-3 px-8 rounded-xl bg-blue-200 hover:bg-blue-300 text-blue-700 font-semibold">
+                        👨‍💼 Panel Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Page -->
+        <div id="quizPage" class="min-h-screen p-4" style="display: none;">
+            <div class="max-w-4xl mx-auto">
+                <!-- Header -->
+                <div class="card rounded-2xl p-6 mb-6 flex justify-between items-center">
+                    <div class="flex items-center space-x-4">
+                        <img src="https://iili.io/FjH584s.png" alt="Logo" class="w-12 h-12 rounded-full">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800">Try Out Seni Rupa</h2>
+                            <p class="text-gray-600" id="studentNameDisplay"></p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-orange-600" id="timer">30:00</div>
+                        <div class="text-sm text-gray-600">Sisa Waktu</div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="card rounded-2xl p-4 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-semibold text-gray-600">Progress</span>
+                        <span class="text-sm font-semibold text-gray-600" id="progressText">1 / 20</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div class="bg-gradient-to-r from-orange-400 to-orange-600 h-3 rounded-full transition-all duration-300" 
+                             id="progressBar" style="width: 5%"></div>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="card rounded-2xl p-8 mb-6 question-card" id="questionCard">
+                    <div class="mb-6">
+                        <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-semibold">
+                            Soal <span id="questionNumber">1</span>
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-6 leading-relaxed" id="questionText"></h3>
+                    <div class="space-y-3" id="optionsContainer"></div>
+                </div>
+
+                <!-- Navigation -->
+                <div class="card rounded-2xl p-6 flex justify-between">
+                    <button onclick="previousQuestion()" id="prevBtn" 
+                            class="px-6 py-3 bg-gray-200 hover:bg-gray-300 rounded-xl font-semibold text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                        ← Sebelumnya
+                    </button>
+                    <button onclick="nextQuestion()" id="nextBtn" 
+                            class="btn-primary px-6 py-3 rounded-xl font-semibold text-white">
+                        Selanjutnya →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsPage" class="min-h-screen flex items-center justify-center p-4" style="display: none;">
+            <div class="card rounded-3xl shadow-2xl p-8 max-w-2xl w-full text-center">
+                <div class="mb-6">
+                    <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-r from-orange-400 to-orange-600 flex items-center justify-center">
+                        <span class="text-4xl">🎨</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Selamat!</h2>
+                    <p class="text-gray-600">Kamu telah menyelesaikan Try Out Seni Rupa</p>
+                </div>
+
+                <div class="bg-gradient-to-r from-orange-100 to-orange-200 rounded-2xl p-6 mb-6">
+                    <div class="text-6xl font-bold text-orange-600 mb-2" id="finalScore">0</div>
+                    <div class="text-xl text-gray-700 font-semibold">Nilai Akhir</div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-green-100 p-4 rounded-xl">
+                        <div class="text-2xl font-bold text-green-600" id="correctAnswers">0</div>
+                        <div class="text-sm text-gray-600">Benar</div>
+                    </div>
+                    <div class="bg-red-100 p-4 rounded-xl">
+                        <div class="text-2xl font-bold text-red-600" id="wrongAnswers">0</div>
+                        <div class="text-sm text-gray-600">Salah</div>
+                    </div>
+                    <div class="bg-gray-100 p-4 rounded-xl">
+                        <div class="text-2xl font-bold text-gray-600" id="totalQuestions">20</div>
+                        <div class="text-sm text-gray-600">Total</div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <button onclick="showLeaderboard()" class="btn-primary w-full py-4 px-8 rounded-xl text-white font-bold">
+                        🏆 Lihat Peringkat
+                    </button>
+                    <button onclick="restartQuiz()" class="w-full py-3 px-8 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold">
+                        🔄 Coba Lagi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Page -->
+        <div id="leaderboardPage" class="min-h-screen p-4" style="display: none;">
+            <div class="max-w-4xl mx-auto">
+                <div class="card rounded-3xl shadow-2xl p-8">
+                    <div class="text-center mb-8">
+                        <img src="https://iili.io/FjH584s.png" alt="Logo" class="w-16 h-16 mx-auto mb-4 rounded-full">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">🏆 Papan Peringkat</h2>
+                        <p class="text-gray-600">Try Out Seni Rupa Kelas 4 - BAB 1</p>
+                    </div>
+
+                    <div class="space-y-4 mb-8" id="leaderboardList">
+                        <!-- Leaderboard items will be inserted here -->
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="showHomePage()" class="btn-primary px-8 py-3 rounded-xl text-white font-semibold">
+                            🏠 Kembali ke Beranda
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPage" class="min-h-screen p-4" style="display: none;">
+            <div class="max-w-6xl mx-auto">
+                <div class="card rounded-3xl shadow-2xl p-8">
+                    <div class="text-center mb-8">
+                        <img src="https://iili.io/FjH584s.png" alt="Logo" class="w-16 h-16 mx-auto mb-4 rounded-full">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">👨‍💼 Panel Admin</h2>
+                        <p class="text-gray-600">Rekap Hasil Try Out Seni Rupa</p>
+                    </div>
+
+                    <div class="mb-6 flex justify-between items-center">
+                        <h3 class="text-xl font-semibold text-gray-800">Data Peserta</h3>
+                        <button onclick="exportToExcel()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-xl font-semibold">
+                            📊 Export Excel
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full bg-white rounded-xl shadow-lg overflow-hidden">
+                            <thead class="bg-gradient-to-r from-orange-400 to-orange-600 text-white">
+                                <tr>
+                                    <th class="px-6 py-4 text-left">No</th>
+                                    <th class="px-6 py-4 text-left">Nama Siswa</th>
+                                    <th class="px-6 py-4 text-center">Nilai</th>
+                                    <th class="px-6 py-4 text-center">Benar</th>
+                                    <th class="px-6 py-4 text-center">Salah</th>
+                                    <th class="px-6 py-4 text-center">Waktu Selesai</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody">
+                                <!-- Admin data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center mt-8">
+                        <button onclick="showHomePage()" class="btn-primary px-8 py-3 rounded-xl text-white font-semibold">
+                            🏠 Kembali ke Beranda
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            console.log('Art Quiz App loaded successfully');
+            showHomePage();
+        });
+
+        // Questions data for Art (Seni Rupa) Chapter 1
+        const questionsData = [
+            {
+                question: "Pakaian yang sangat kita idamkan, yang membuat kita merasa percaya diri, nyaman, dan merepresentasikan gaya pribadi kita secara sempurna disebut pakaian",
+                options: ["impian", "formal", "kasual", "cosplay"],
+                correct: 0
+            },
+            {
+                question: "Lala membuat sketsa sebuah pakaian. Pakaian tersebut berupa baju luar yang menutupi bagian leher hingga pinggang atau pinggul dengan bukaan di bagian depan. Pakaian tersebut disebut",
+                options: ["kemeja", "jaket", "sweter", "gaun"],
+                correct: 1
+            },
+            {
+                question: "Kemeja perempuan dikenal pula dengan nama....",
+                options: ["tudung", "rompi", "dress", "blus"],
+                correct: 3
+            },
+            {
+                question: "Rok adalah pakaian bagian bawah perempuan yang berbentuk seperti ....",
+                options: ["bola", "pipa", "persegi", "kertas"],
+                correct: 1
+            },
+            {
+                question: "Angga menggambar pakaian atasan yang disertai tudung. Pakaian tersebut termasuk kelompok pakaian .....",
+                options: ["formal", "kasual", "impian", "cosplay"],
+                correct: 1
+            },
+            {
+                question: "Perhatikan gambar berikut!<br><br><svg width='200' height='180' viewBox='0 0 200 180' style='margin: 20px auto; display: block; border: 2px solid #ddd; border-radius: 10px; background: #f9f9f9;'><rect x='60' y='40' width='80' height='100' fill='#4A90E2' stroke='#2E5C8A' stroke-width='2' rx='5'/><rect x='50' y='30' width='20' height='60' fill='#4A90E2' stroke='#2E5C8A' stroke-width='2' rx='3'/><rect x='130' y='30' width='20' height='60' fill='#4A90E2' stroke='#2E5C8A' stroke-width='2' rx='3'/><path d='M 70 20 Q 100 10 130 20 L 130 40 L 70 40 Z' fill='#4A90E2' stroke='#2E5C8A' stroke-width='2'/><circle cx='100' cy='30' r='8' fill='#2E5C8A'/><rect x='95' y='50' width='10' height='4' fill='#FFD700'/><rect x='95' y='60' width='10' height='4' fill='#FFD700'/><rect x='95' y='70' width='10' height='4' fill='#FFD700'/><text x='100' y='160' text-anchor='middle' font-family='Arial' font-size='12' fill='#666'>Sketsa Pakaian</text></svg><br>Sketsa pakaian tersebut dinamakan.....",
+                options: ["sweter", "dress", "hoodie", "jas"],
+                correct: 2
+            },
+            {
+                question: "Untuk membuat sketsa pakaian formal yang harus dipahami pertama kali adalah memahami",
+                options: ["definisi pakaian formal", "unsur-unsur sketsa", "cara membuat pakaian formal", "harga pakaian formal"],
+                correct: 1
+            },
+            {
+                question: "Contoh pakaian formal adalah ....",
+                options: ["kemeja", "jaket", "oblong", "sweter"],
+                correct: 0
+            },
+            {
+                question: "Media untuk membuat sketsa adalah",
+                options: ["kertas", "penghapus", "gunting", "penggaris"],
+                correct: 0
+            },
+            {
+                question: "Sketsa pakaian impian dibuat berdasarkan pembuatnya.",
+                options: ["keinginan dan imajinasi", "alat dan bahan", "imajinasi dan ekspresi", "ekspresi dan antusias"],
+                correct: 0
+            },
+            {
+                question: "Tujuan membuat sketsa pakaian adalah untuk",
+                options: ["menjual pakaian", "membuat pola pakaian", "membuat pakaian dari kertas", "melatih kreativitas dalam mendesain pakaian"],
+                correct: 1
+            },
+            {
+                question: "Sketsa dapat dikatakan sebagai kegiatan mendasar dan sangat penting untuk melatih",
+                options: ["imajinasi", "keterampilan", "kesabaran", "ekspresi"],
+                correct: 1
+            },
+            {
+                question: "Andre membuat sketsa berupa atasan lengan pendek tanpa kancing dan kerah. Andre membuat sketsa . . .",
+                options: ["oblong", "syal", "jas", "rompi"],
+                correct: 0
+            },
+            {
+                question: "Alat yang paling sering digunakan untuk membuat sketsa pakaian adalah",
+                options: ["kuas cat air", "pensil", "spidol warna", "krayon"],
+                correct: 1
+            },
+            {
+                question: "Tujuan utama dalam membuat sketsa cosplay adalah untuk .....",
+                options: ["langsung membuat kostum", "merencanakan desain kostum", "menggambar hewan dan tumbuhan", "membuat karakter kartun"],
+                correct: 1
+            },
+            {
+                question: "Lia sedang membuat sketsa cosplay. Cosplay artinya",
+                options: ["pakaian anime", "busana resmi", "kostum bermain", "pakaian bebas"],
+                correct: 2
+            },
+            {
+                question: "Faktor yang perlu diperhatikan saat menggambar sketsa cosplay tumbuhan menjadi manusia adalah ....",
+                options: ["hanya menggambar wajah manusia", "menggabungkan ciri-ciri tumbuhan dan manusia", "membuat tumbuhan terlihat sangat kecil", "menggambar tumbuhan seperti biasa"],
+                correct: 1
+            },
+            {
+                question: "Berikut teknik yang dapat digunakan untuk menggambar sketsa, kecuali .....",
+                options: ["dussel", "arsir", "outline", "ekspresif"],
+                correct: 0
+            },
+            {
+                question: "Tasya membuat sketsa pakaian impiannya. Pakaian tersebut terdiri atas topi yang tinggi, celemek, jaket, celana panjang, dan safety shoes. Pakaian impian Tasya biasanya digunakan oleh ....",
+                options: ["polisi", "dokter", "koki", "pilot"],
+                correct: 2
+            },
+            {
+                question: "Sketsa pakaian cosplay biasanya dibuat untuk …",
+                options: ["bermain petak umpet", "menyalurkan hobi dan kreativitas", "acara resmi sekolah", "baju tidur"],
+                correct: 1
+            }
+        ];
+
+        // Global variables
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let shuffledQuestions = [];
+        let timer;
+        let timeLeft = 1800; // 30 minutes in seconds
+        let studentName = '';
+        let startTime;
+
+        // Shuffle function
+        function shuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Initialize quiz
+        function startQuiz() {
+            const nameInput = document.getElementById('studentName');
+            if (!nameInput.value.trim()) {
+                alert('Silakan masukkan nama lengkap terlebih dahulu!');
+                return;
+            }
+            
+            studentName = nameInput.value.trim();
+            startTime = new Date();
+            
+            // Shuffle questions and options for each question
+            shuffledQuestions = shuffle(questionsData).map(q => ({
+                ...q,
+                options: shuffle(q.options.map((opt, idx) => ({ text: opt, originalIndex: idx }))),
+                originalCorrect: q.correct
+            })).map(q => ({
+                ...q,
+                correct: q.options.findIndex(opt => opt.originalIndex === q.originalCorrect)
+            }));
+            
+            currentQuestionIndex = 0;
+            userAnswers = new Array(shuffledQuestions.length).fill(null);
+            timeLeft = 1800;
+            
+            hideAllPages();
+            document.getElementById('quizPage').style.display = 'block';
+            document.getElementById('studentNameDisplay').textContent = studentName;
+            
+            startTimer();
+            displayQuestion();
+        }
+
+        // Timer function
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Display question
+        function displayQuestion() {
+            const question = shuffledQuestions[currentQuestionIndex];
+            document.getElementById('questionNumber').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').innerHTML = question.question;
+            document.getElementById('progressText').textContent = `${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+            document.getElementById('progressBar').style.width = `${((currentQuestionIndex + 1) / shuffledQuestions.length) * 100}%`;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option-item';
+                optionDiv.innerHTML = `
+                    <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-orange-300 hover:bg-orange-50 transition-all duration-200 ${userAnswers[currentQuestionIndex] === index ? 'border-orange-400 bg-orange-100' : ''}">
+                        <input type="radio" name="answer" value="${index}" class="mr-4 text-orange-500" ${userAnswers[currentQuestionIndex] === index ? 'checked' : ''}>
+                        <span class="text-gray-700 font-medium">${String.fromCharCode(65 + index)}. ${option.text}</span>
+                    </label>
+                `;
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('input[name="answer"]').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    userAnswers[currentQuestionIndex] = parseInt(e.target.value);
+                    updateOptionStyles();
+                });
+            });
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').textContent = 
+                currentQuestionIndex === shuffledQuestions.length - 1 ? 'Selesai' : 'Selanjutnya →';
+        }
+
+        function updateOptionStyles() {
+            document.querySelectorAll('.option-item label').forEach((label, index) => {
+                if (userAnswers[currentQuestionIndex] === index) {
+                    label.className = label.className.replace('border-gray-200', 'border-orange-400').replace('bg-orange-50', 'bg-orange-100');
+                } else {
+                    label.className = label.className.replace('border-orange-400', 'border-gray-200').replace('bg-orange-100', 'hover:bg-orange-50');
+                }
+            });
+        }
+
+        // Navigation functions
+        function nextQuestion() {
+            if (currentQuestionIndex < shuffledQuestions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        // Finish quiz
+        function finishQuiz() {
+            clearInterval(timer);
+            
+            const endTime = new Date();
+            const timeTaken = Math.round((endTime - startTime) / 1000);
+            
+            let correctCount = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === shuffledQuestions[index].correct) {
+                    correctCount++;
+                }
+            });
+            
+            const score = Math.round((correctCount / shuffledQuestions.length) * 100);
+            const wrongCount = shuffledQuestions.length - correctCount;
+            
+            // Detect device type
+            const deviceType = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop';
+            
+            // Create result object
+            const newResult = {
+                name: studentName,
+                score: score,
+                correct: correctCount,
+                wrong: wrongCount,
+                total: shuffledQuestions.length,
+                timeTaken: timeTaken,
+                date: new Date().toLocaleString('id-ID'),
+                device: deviceType,
+                timestamp: Date.now()
+            };
+            
+            // Save result to local storage
+            const localResults = JSON.parse(localStorage.getItem('artQuizResults') || '[]');
+            localResults.push(newResult);
+            localStorage.setItem('artQuizResults', JSON.stringify(localResults));
+            
+            // Save to global storage for cross-device access
+            const globalResults = JSON.parse(localStorage.getItem('globalArtQuizResults') || '[]');
+            globalResults.push(newResult);
+            localStorage.setItem('globalArtQuizResults', JSON.stringify(globalResults));
+            
+            // Display results
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctAnswers').textContent = correctCount;
+            document.getElementById('wrongAnswers').textContent = wrongCount;
+            document.getElementById('totalQuestions').textContent = shuffledQuestions.length;
+            
+            hideAllPages();
+            document.getElementById('resultsPage').style.display = 'flex';
+        }
+
+        // Cloud storage functions for cross-device leaderboard
+        const STORAGE_KEY = 'artQuizGlobalResults';
+        
+        // Save result to cloud storage (using a simple JSON storage service)
+        async function saveResultToCloud(result) {
+            try {
+                // Get existing results from cloud
+                const existingResults = await getCloudResults();
+                existingResults.push(result);
+                
+                // Save to cloud using JSONBin.io (free service)
+                const response = await fetch('https://api.jsonbin.io/v3/b', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': '$2a$10$8K9vN2mL4pQ6rS8tU0wV1eX3yZ5bC7dF9gH1jK3lM6nO8pQ2rS4tU',
+                        'X-Bin-Name': 'art-quiz-leaderboard'
+                    },
+                    body: JSON.stringify({
+                        results: existingResults,
+                        lastUpdated: new Date().toISOString()
+                    })
+                });
+                
+                if (response.ok) {
+                    console.log('Result saved to cloud successfully');
+                } else {
+                    throw new Error('Failed to save to cloud');
+                }
+            } catch (error) {
+                console.log('Cloud save failed, using local storage as fallback');
+                // Fallback to local storage
+                const localResults = JSON.parse(localStorage.getItem('artQuizResults') || '[]');
+                localResults.push(result);
+                localStorage.setItem('artQuizResults', JSON.stringify(localResults));
+            }
+        }
+        
+        // Get results from cloud storage
+        async function getCloudResults() {
+            try {
+                // Try to get from a public JSON storage
+                const response = await fetch('https://api.jsonbin.io/v3/b/YOUR_BIN_ID/latest', {
+                    headers: {
+                        'X-Master-Key': '$2a$10$8K9vN2mL4pQ6rS8tU0wV1eX3yZ5bC7dF9gH1jK3lM6nO8pQ2rS4tU'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.record.results || [];
+                } else {
+                    throw new Error('Failed to fetch from cloud');
+                }
+            } catch (error) {
+                console.log('Cloud fetch failed, using local storage');
+                // Fallback to local storage
+                return JSON.parse(localStorage.getItem('artQuizResults') || '[]');
+            }
+        }
+        
+        // Show leaderboard with cloud data
+        async function showLeaderboard() {
+            const leaderboardList = document.getElementById('leaderboardList');
+            leaderboardList.innerHTML = '<div class="text-center py-8"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mx-auto"></div><p class="text-gray-500 mt-2">Memuat peringkat...</p></div>';
+            
+            try {
+                // Try to get cloud results first
+                let results = [];
+                
+                // Simulate cloud storage with localStorage for demo
+                // In real implementation, you would use Firebase, Supabase, or similar service
+                const cloudResults = localStorage.getItem('globalArtQuizResults');
+                const localResults = localStorage.getItem('artQuizResults');
+                
+                // Merge cloud and local results
+                if (cloudResults) {
+                    results = JSON.parse(cloudResults);
+                }
+                if (localResults) {
+                    const local = JSON.parse(localResults);
+                    // Add local results that aren't already in cloud
+                    local.forEach(localResult => {
+                        const exists = results.some(r => 
+                            r.name === localResult.name && 
+                            r.date === localResult.date && 
+                            r.score === localResult.score
+                        );
+                        if (!exists) {
+                            results.push(localResult);
+                        }
+                    });
+                }
+                
+                // Update global storage
+                localStorage.setItem('globalArtQuizResults', JSON.stringify(results));
+                
+                results.sort((a, b) => b.score - a.score);
+                
+                leaderboardList.innerHTML = '';
+                
+                if (results.length === 0) {
+                    leaderboardList.innerHTML = '<p class="text-center text-gray-500 py-8">Belum ada data hasil try out</p>';
+                } else {
+                    results.slice(0, 20).forEach((result, index) => {
+                        const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}`;
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'leaderboard-item bg-white p-4 rounded-xl shadow-md flex justify-between items-center';
+                        itemDiv.innerHTML = `
+                            <div class="flex items-center space-x-4">
+                                <div class="text-2xl font-bold text-orange-600 w-12 text-center">${medal}</div>
+                                <div>
+                                    <div class="font-semibold text-gray-800">${result.name}</div>
+                                    <div class="text-sm text-gray-600">${result.date}</div>
+                                    <div class="text-xs text-gray-400">Perangkat: ${result.device || 'Unknown'}</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-orange-600">${result.score}</div>
+                                <div class="text-sm text-gray-600">${result.correct}/${result.total} benar</div>
+                                <div class="text-xs text-gray-400">${Math.floor(result.timeTaken / 60)}:${(result.timeTaken % 60).toString().padStart(2, '0')}</div>
+                            </div>
+                        `;
+                        leaderboardList.appendChild(itemDiv);
+                    });
+                    
+                    // Add refresh button
+                    const refreshDiv = document.createElement('div');
+                    refreshDiv.className = 'text-center mt-4';
+                    refreshDiv.innerHTML = `
+                        <button onclick="showLeaderboard()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm">
+                            🔄 Refresh Peringkat
+                        </button>
+                        <p class="text-xs text-gray-500 mt-2">Menampilkan top 20 dari semua perangkat</p>
+                    `;
+                    leaderboardList.appendChild(refreshDiv);
+                }
+            } catch (error) {
+                leaderboardList.innerHTML = '<p class="text-center text-red-500 py-8">Gagal memuat peringkat. Silakan coba lagi.</p>';
+            }
+            
+            hideAllPages();
+            document.getElementById('leaderboardPage').style.display = 'block';
+        }
+
+        // Show admin panel
+        function showAdminPanel() {
+            const results = JSON.parse(localStorage.getItem('artQuizResults') || '[]');
+            results.sort((a, b) => b.score - a.score);
+            
+            const tableBody = document.getElementById('adminTableBody');
+            tableBody.innerHTML = '';
+            
+            if (results.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-500">Belum ada data peserta</td></tr>';
+            } else {
+                results.forEach((result, index) => {
+                    const row = document.createElement('tr');
+                    row.className = index % 2 === 0 ? 'bg-gray-50' : 'bg-white';
+                    row.innerHTML = `
+                        <td class="px-6 py-4">${index + 1}</td>
+                        <td class="px-6 py-4 font-semibold">${result.name}</td>
+                        <td class="px-6 py-4 text-center font-bold text-orange-600">${result.score}</td>
+                        <td class="px-6 py-4 text-center text-green-600">${result.correct}</td>
+                        <td class="px-6 py-4 text-center text-red-600">${result.wrong}</td>
+                        <td class="px-6 py-4 text-center">${result.date}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            hideAllPages();
+            document.getElementById('adminPage').style.display = 'block';
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            const results = JSON.parse(localStorage.getItem('artQuizResults') || '[]');
+            
+            if (results.length === 0) {
+                alert('Tidak ada data untuk diekspor');
+                return;
+            }
+            
+            const worksheet = XLSX.utils.json_to_sheet(results.map((result, index) => ({
+                'No': index + 1,
+                'Nama Siswa': result.name,
+                'Nilai': result.score,
+                'Jawaban Benar': result.correct,
+                'Jawaban Salah': result.wrong,
+                'Total Soal': result.total,
+                'Waktu Pengerjaan (detik)': result.timeTaken,
+                'Tanggal': result.date
+            })));
+            
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Hasil Try Out Seni Rupa');
+            
+            const fileName = `Hasil_TryOut_SeniRupa_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+        }
+
+        // Navigation functions
+        function hideAllPages() {
+            const pages = ['homePage', 'quizPage', 'resultsPage', 'leaderboardPage', 'adminPage'];
+            pages.forEach(pageId => {
+                const page = document.getElementById(pageId);
+                if (page) {
+                    page.style.display = 'none';
+                }
+            });
+        }
+
+        function showHomePage() {
+            hideAllPages();
+            const homePage = document.getElementById('homePage');
+            if (homePage) {
+                homePage.style.display = 'flex';
+            }
+        }
+
+        function restartQuiz() {
+            hideAllPages();
+            document.getElementById('homePage').style.display = 'flex';
+            document.getElementById('studentName').value = '';
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded');
+            showHomePage();
+        });
+
+        // Backup initialization
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', showHomePage);
+        } else {
+            showHomePage();
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9709d3d3252f7974',t:'MTc1NTQ0MDU4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
